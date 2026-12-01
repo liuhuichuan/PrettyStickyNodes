@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { AppState, TodoList } from "../types/models";
+import { UNDO_WINDOW_MS } from "./complete";
 import {
   MAX_LIST_NAME_LENGTH,
   archiveProjectList,
   createProjectList,
+  deleteProjectList,
   pickVisibleTabs,
   renameProjectList,
   restoreArchivedList,
+  restoreUndoneList,
   validateListName,
 } from "./lists";
 
@@ -109,6 +112,81 @@ describe("LIST-A03 / LIST-A04 rename archive restore", () => {
     expect(conflict.ok).toBe(false);
     const ok = restoreArchivedList(before, "old", "Release 2");
     expect(ok.ok).toBe(true);
+  });
+});
+
+describe("LIST-DEL-01 / LIST-DEL-02 / LIST-DEL-03 delete project list", () => {
+  it("forbids deleting Daily and removes project with contents", () => {
+    const before = state(
+      [
+        list({ id: "daily", name: "Daily", kind: "daily" }),
+        list({
+          id: "p1",
+          name: "Release",
+          kind: "project",
+          items: [
+            {
+              id: "t1",
+              text: "Ship",
+              completed: false,
+              order: 0,
+              createdAt: "t",
+              updatedAt: "t",
+            },
+          ],
+          notes: [
+            {
+              id: "n1",
+              title: "Plan",
+              bodyMarkdown: "body",
+              createdAt: "t",
+              updatedAt: "t",
+            },
+          ],
+        }),
+      ],
+      "p1",
+    );
+
+    expect(deleteProjectList(before, "daily").ok).toBe(false);
+
+    const deleted = deleteProjectList(before, "p1", 1_000);
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.value.state.lists.map((entry) => entry.id)).toEqual(["daily"]);
+    expect(deleted.value.state.activeListId).toBe("daily");
+    expect(deleted.value.removed.notes).toHaveLength(1);
+    expect(deleted.value.undo.kind).toBe("list_delete");
+    expect(deleted.value.undo.resumeActive).toBe(true);
+    expect(deleted.value.undo.expiresAt).toBe(1_000 + UNDO_WINDOW_MS);
+
+    const restored = restoreUndoneList(
+      deleted.value.state,
+      deleted.value.undo,
+      1_200,
+      "undo",
+    );
+    expect(restored.ok).toBe(true);
+    if (!restored.ok) return;
+    expect(restored.value.state.activeListId).toBe("p1");
+    expect(restored.value.state.lists[1].items[0].text).toBe("Ship");
+    expect(restored.value.state.lists[1].notes[0].title).toBe("Plan");
+  });
+
+  it("rejects undo after window expires", () => {
+    const before = state([
+      list({ id: "daily", name: "Daily", kind: "daily" }),
+      list({ id: "p1", name: "Release", kind: "project" }),
+    ]);
+    const deleted = deleteProjectList(before, "p1", 1_000);
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    const expired = restoreUndoneList(
+      deleted.value.state,
+      deleted.value.undo,
+      1_000 + UNDO_WINDOW_MS,
+    );
+    expect(expired.ok).toBe(false);
   });
 });
 

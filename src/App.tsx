@@ -11,8 +11,10 @@ import {
 import {
   archiveProjectList,
   createProjectList,
+  deleteProjectList,
   renameProjectList,
   restoreArchivedList,
+  restoreUndoneList,
 } from "./domain/lists";
 import {
   createLocalStorageDraftStore,
@@ -150,6 +152,16 @@ function App() {
     void persist(result.value.state);
   };
 
+  const onDeleteList = (listId: string) => {
+    if (!state) return;
+    const result = deleteProjectList(state, listId);
+    if (!result.ok) return;
+    clearModes();
+    void persist(result.value.state);
+    setUndoByList((prev) => ({ ...prev, [result.value.undo.listId]: result.value.undo }));
+    setNowMs(Date.now());
+  };
+
   const onRestoreList = (listId: string) => {
     if (!state) return;
     const result = restoreArchivedList(state, listId);
@@ -260,9 +272,11 @@ function App() {
   const onUndo = () => {
     if (!state || !activeUndo) return;
     const result =
-      activeUndo.kind === "note_delete"
-        ? restoreUndoneNote(state, activeUndo)
-        : restoreUndoneTask(state, activeUndo);
+      activeUndo.kind === "list_delete"
+        ? restoreUndoneList(state, activeUndo)
+        : activeUndo.kind === "note_delete"
+          ? restoreUndoneNote(state, activeUndo)
+          : restoreUndoneTask(state, activeUndo);
     if (!result.ok) {
       setUndoByList((prev) => ({ ...prev, [activeUndo.listId]: undefined }));
       setNowMs(Date.now());
@@ -291,6 +305,7 @@ function App() {
       onStartRename={onStartRename}
       onRenameList={onRenameList}
       onArchiveList={onArchiveList}
+      onDeleteList={onDeleteList}
       onRestoreList={onRestoreList}
       onConfirmRestore={onConfirmRestore}
       onCloseArchived={() => setShowArchived(false)}
@@ -310,11 +325,13 @@ function App() {
       onDismissSortHint={onDismissSortHint}
       undoMessage={
         activeUndo
-          ? activeUndo.kind === "note_delete"
-            ? "Note deleted"
-            : activeUndo.kind === "delete"
-              ? "Task deleted"
-              : "Task completed"
+          ? activeUndo.kind === "list_delete"
+            ? "List deleted"
+            : activeUndo.kind === "note_delete"
+              ? "Note deleted"
+              : activeUndo.kind === "delete"
+                ? "Task deleted"
+                : "Task completed"
           : null
       }
       onUndo={onUndo}

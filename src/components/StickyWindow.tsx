@@ -40,6 +40,7 @@ interface StickyWindowProps {
   onStartRename: (listId: string) => void;
   onRenameList: (listId: string, name: string) => void;
   onArchiveList: (listId: string) => void;
+  onDeleteList: (listId: string) => void;
   onRestoreList: (listId: string) => void;
   onConfirmRestore: (name: string) => void;
   onCloseArchived: () => void;
@@ -93,6 +94,7 @@ export function StickyWindow({
   onStartRename,
   onRenameList,
   onArchiveList,
+  onDeleteList,
   onRestoreList,
   onConfirmRestore,
   onCloseArchived,
@@ -355,6 +357,7 @@ export function StickyWindow({
             <ArchivedListsPanel
               lists={state.lists}
               onRestore={onRestoreList}
+              onDelete={onDeleteList}
               onClose={onCloseArchived}
             />
           ) : creating ? (
@@ -589,6 +592,7 @@ export function StickyWindow({
         onStartCreate={onStartCreate}
         onRename={onStartRename}
         onArchive={onArchiveList}
+        onDelete={onDeleteList}
         onRestore={onRestoreList}
       />
     </div>

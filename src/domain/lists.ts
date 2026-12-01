@@ -1,4 +1,5 @@
 import type { AppState, TodoList } from "../types/models";
+import { UNDO_WINDOW_MS, type ListUndoEntry } from "./complete";
 
 export const MAX_LIST_NAME_LENGTH = 32;
 
@@ -201,6 +202,92 @@ export function archiveProjectList(
         ...state,
         lists,
         activeListId,
+      },
+    },
+  };
+}
+
+export function deleteProjectList(
+  state: AppState,
+  listId: string,
+  nowMs: number = Date.now(),
+):
+  | {
+      ok: true;
+      value: {
+        state: AppState;
+        removed: TodoList;
+        undo: ListUndoEntry;
+      };
+    }
+  | { ok: false; error: { reason: "not_found" } | { reason: "daily_forbidden" } } {
+  const index = state.lists.findIndex((list) => list.id === listId);
+  if (index < 0) {
+    return { ok: false, error: { reason: "not_found" } };
+  }
+  const target = state.lists[index];
+  if (target.kind === "daily") {
+    return { ok: false, error: { reason: "daily_forbidden" } };
+  }
+
+  const lists = state.lists.filter((list) => list.id !== listId);
+  const daily = lists.find((list) => list.kind === "daily" && !list.archived);
+  const wasActive = state.activeListId === listId;
+  const activeListId = wasActive ? (daily?.id ?? state.activeListId) : state.activeListId;
+
+  return {
+    ok: true,
+    value: {
+      removed: target,
+      undo: {
+        listId: activeListId,
+        kind: "list_delete",
+        list: target,
+        index,
+        resumeActive: wasActive,
+        expiresAt: nowMs + UNDO_WINDOW_MS,
+      },
+      state: {
+        ...state,
+        lists,
+        activeListId,
+      },
+    },
+  };
+}
+
+export function restoreUndoneList(
+  state: AppState,
+  undo: ListUndoEntry,
+  nowMs: number = Date.now(),
+  nowIso: string = new Date().toISOString(),
+):
+  | { ok: true; value: { state: AppState } }
+  | {
+      ok: false;
+      error: { reason: "expired" } | { reason: "already_present" };
+    } {
+  if (nowMs >= undo.expiresAt) {
+    return { ok: false, error: { reason: "expired" } };
+  }
+  if (state.lists.some((list) => list.id === undo.list.id)) {
+    return { ok: false, error: { reason: "already_present" } };
+  }
+
+  const lists = [...state.lists];
+  const insertAt = Math.min(Math.max(undo.index, 0), lists.length);
+  lists.splice(insertAt, 0, {
+    ...undo.list,
+    updatedAt: nowIso,
+  });
+
+  return {
+    ok: true,
+    value: {
+      state: {
+        ...state,
+        lists,
+        activeListId: undo.resumeActive ? undo.list.id : state.activeListId,
       },
     },
   };

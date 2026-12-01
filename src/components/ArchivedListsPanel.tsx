@@ -3,10 +3,16 @@ import type { TodoList } from "../types/models";
 interface ArchivedListsPanelProps {
   lists: TodoList[];
   onRestore: (listId: string) => void;
+  onDelete: (listId: string) => void;
   onClose: () => void;
 }
 
-export function ArchivedListsPanel({ lists, onRestore, onClose }: ArchivedListsPanelProps) {
+export function ArchivedListsPanel({
+  lists,
+  onRestore,
+  onDelete,
+  onClose,
+}: ArchivedListsPanelProps) {
   const archived = lists.filter((list) => list.archived);
 
   return (
@@ -24,9 +30,14 @@ export function ArchivedListsPanel({ lists, onRestore, onClose }: ArchivedListsP
           {archived.map((list) => (
             <li key={list.id} className="archived-panel__item">
               <span title={list.name}>{list.name}</span>
-              <button type="button" onClick={() => onRestore(list.id)}>
-                Restore
-              </button>
+              <div className="archived-panel__actions">
+                <button type="button" onClick={() => onRestore(list.id)}>
+                  Restore
+                </button>
+                <button type="button" onClick={() => onDelete(list.id)}>
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>

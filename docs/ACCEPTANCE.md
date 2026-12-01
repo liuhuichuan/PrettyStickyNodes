@@ -20,6 +20,9 @@
 | 12 | Note 进阶（预览/未保存确认/删除 Undo） | 11 |
 | 13 | Note Markdown 渲染 + 草稿恢复 | 12 |
 | 14 | Note 键盘焦点 / IME / 布局余项 | 13 |
+| 15 | 窗口置顶（便签始终可见） | 2 |
+| 16 | 右键菜单不裁切 | 8, 15 |
+| 17 | 项目清单永久删除 + Undo | 8 |
 
 ## Block 1 — 持久化
 
@@ -167,4 +170,31 @@ Block 11 起在本文件续写；未开始不预填细节。
 | NOTE-19 | 阅读/编辑态操作条与标题固定可见；正文区 `min-height:0` 可伸缩不裁切操作 | Vitest+CSS | pass |
 | NOTE-20 | IME 候选确认（isComposing / keyCode 229）不触发 Ctrl+Enter 保存 | Vitest | pass |
 | NOTE-21 | schemaVersion=2 缺 notes 升级到 3（幂等）— 复用 PERSIST-05 | cargo test | pass |
+
+## Block 15 — 窗口置顶
+
+需求摘要：便签作为标签式工具，可见时必须置顶；点击其他位置不应被普通窗口盖住。
+
+| ID | 验收项 | 方式 | 状态 |
+|---|---|---|---|
+| PIN-01 | 主窗口配置 `alwaysOnTop=true`（启动即置顶） | 配置断言 | pass |
+| PIN-02 | `show_main_window`（托盘显示）再次确保 `set_always_on_top(true)` | Rust 单元/代码断言 | pass |
+| PIN-03 | 隐藏到托盘不结束进程；再次显示后仍置顶可用 | 冒烟+手工 | pending |
+| PIN-04 | 置顶开启时标题栏仍可拖动移动窗口；关闭按钮不触发拖动 | 冒烟+手工 | pending |
+
+## Block 16 — 右键菜单不裁切
+
+| ID | 验收项 | 方式 | 状态 |
+|---|---|---|---|
+| MENU-01 | 菜单坐标在窗口右/下边缘时被钳制，完整落在视口内 | 单元 | pass |
+| MENU-02 | 右侧清单标签 Rename/Archive 菜单完整可见，不被窗口裁切 | Vitest | pass |
+
+## Block 17 — 项目清单永久删除
+
+| ID | 验收项 | 方式 | 状态 |
+|---|---|---|---|
+| LIST-DEL-01 | 项目清单可 Delete；Daily 禁止删除 | 单元 | pass |
+| LIST-DEL-02 | 删除带走该清单全部 Task/Note；若删当前清单则切回 Daily | 单元 | pass |
+| LIST-DEL-03 | 删除后 5 秒内 Undo 可恢复清单、内容与插入位置 | 单元+Vitest | pass |
+| LIST-DEL-04 | 归档面板也可永久删除；标签右键含 Delete | Vitest | pass |
 

@@ -28,6 +28,7 @@ export function stickyWindowProps(
     onStartRename: vi.fn(),
     onRenameList: vi.fn(),
     onArchiveList: vi.fn(),
+    onDeleteList: vi.fn(),
     onRestoreList: vi.fn(),
     onConfirmRestore: vi.fn(),
     onCloseArchived: vi.fn(),

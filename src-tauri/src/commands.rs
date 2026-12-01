@@ -69,12 +69,20 @@ pub fn hide_to_tray(app: AppHandle) -> Result<(), CommandError> {
     Ok(())
 }
 
+/// Ensures the sticky note stays above other normal windows while visible.
+pub fn ensure_always_on_top(window: &tauri::WebviewWindow) -> Result<(), CommandError> {
+    window
+        .set_always_on_top(true)
+        .map_err(|err| CommandError::from(err.to_string()))
+}
+
 #[tauri::command]
 pub fn show_main_window(app: AppHandle) -> Result<(), CommandError> {
     if let Some(window) = app.get_webview_window("main") {
         window
             .show()
             .map_err(|err| CommandError::from(err.to_string()))?;
+        ensure_always_on_top(&window)?;
         window
             .set_focus()
             .map_err(|err| CommandError::from(err.to_string()))?;

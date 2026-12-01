@@ -20,10 +20,11 @@ function list(partial: Partial<TodoList> & Pick<TodoList, "id" | "name" | "kind"
   };
 }
 
-describe("BOOT-04 archived lists panel", () => {
-  it("lists archived projects and restores on click", async () => {
+describe("BOOT-04 / LIST-DEL-04 archived lists panel", () => {
+  it("lists archived projects and restores or deletes on click", async () => {
     const user = userEvent.setup();
     const onRestore = vi.fn();
+    const onDelete = vi.fn();
     render(
       <ArchivedListsPanel
         lists={[
@@ -31,6 +32,7 @@ describe("BOOT-04 archived lists panel", () => {
           list({ id: "old", name: "Release", kind: "project", archived: true }),
         ]}
         onRestore={onRestore}
+        onDelete={onDelete}
         onClose={vi.fn()}
       />,
     );
@@ -38,6 +40,8 @@ describe("BOOT-04 archived lists panel", () => {
     expect(screen.getByText("Release")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Restore" }));
     expect(onRestore).toHaveBeenCalledWith("old");
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledWith("old");
   });
 
   it("shows empty copy when nothing is archived", () => {
@@ -45,6 +49,7 @@ describe("BOOT-04 archived lists panel", () => {
       <ArchivedListsPanel
         lists={[list({ id: "daily", name: "Daily", kind: "daily" })]}
         onRestore={vi.fn()}
+        onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
     );

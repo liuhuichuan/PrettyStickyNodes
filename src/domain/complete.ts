@@ -1,4 +1,4 @@
-import type { AppState, Note, TodoItem } from "../types/models";
+import type { AppState, Note, TodoItem, TodoList } from "../types/models";
 
 export const COMPLETE_FEEDBACK_MS = 250;
 export const UNDO_WINDOW_MS = 5000;
@@ -19,7 +19,16 @@ export type NoteUndoEntry = {
   expiresAt: number;
 };
 
-export type UndoEntry = TaskUndoEntry | NoteUndoEntry;
+export type ListUndoEntry = {
+  listId: string;
+  kind: "list_delete";
+  list: TodoList;
+  index: number;
+  resumeActive: boolean;
+  expiresAt: number;
+};
+
+export type UndoEntry = TaskUndoEntry | NoteUndoEntry | ListUndoEntry;
 
 export type MutateFailure =
   | { reason: "no_active_list" }

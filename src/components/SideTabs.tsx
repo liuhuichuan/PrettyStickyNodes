@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { archivedLists, pickVisibleTabs } from "../domain/lists";
 import type { TodoList } from "../types/models";
+import { ContextMenu } from "./ContextMenu";
 
 interface SideTabsProps {
   lists: TodoList[];
@@ -11,6 +12,7 @@ interface SideTabsProps {
   onStartCreate: () => void;
   onRename: (listId: string) => void;
   onArchive: (listId: string) => void;
+  onDelete: (listId: string) => void;
   onRestore: (listId: string) => void;
 }
 
@@ -28,6 +30,7 @@ export function SideTabs({
   onStartCreate,
   onRename,
   onArchive,
+  onDelete,
   onRestore,
 }: SideTabsProps) {
   const visible = pickVisibleTabs(lists, activeListId, 3);
@@ -102,10 +105,10 @@ export function SideTabs({
       </button>
 
       {menu?.kind === "tab" ? (
-        <div
-          className="task-menu"
-          role="menu"
-          style={{ top: menu.y, left: menu.x }}
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          label="List actions"
           onClick={(event) => event.stopPropagation()}
         >
           <button
@@ -132,14 +135,27 @@ export function SideTabs({
           >
             Archive
           </button>
-        </div>
+          <button
+            type="button"
+            role="menuitem"
+            className="task-menu__item"
+            onClick={() => {
+              const listId = menu.listId;
+              setMenu(null);
+              onDelete(listId);
+            }}
+          >
+            Delete
+          </button>
+        </ContextMenu>
       ) : null}
 
       {menu?.kind === "more" ? (
-        <div
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
           className="task-menu task-menu--lists"
-          role="menu"
-          style={{ top: menu.y, left: menu.x }}
+          label="More lists"
           onClick={(event) => event.stopPropagation()}
         >
           {hiddenActive.length > 0 ? (
@@ -180,7 +196,7 @@ export function SideTabs({
               ))}
             </>
           ) : null}
-        </div>
+        </ContextMenu>
       ) : null}
     </aside>
   );

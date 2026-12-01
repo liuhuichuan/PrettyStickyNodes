@@ -1,6 +1,7 @@
 mod commands;
 mod models;
 mod persistence;
+mod window_pin;
 
 use commands::{hide_to_tray, load_state, save_state, show_main_window, AppStore};
 use persistence::{load_or_default, save_atomic, state_path};
@@ -63,6 +64,10 @@ pub fn run() {
             let menu = Menu::with_items(app, &[&show_i, &launch_i, &archived_i, &exit_i])?;
 
             app.manage(AppStore(std::sync::Mutex::new(state)));
+
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = commands::ensure_always_on_top(&window);
+            }
 
             let launch_item = launch_i.clone();
             let _tray = TrayIconBuilder::new()

@@ -3,6 +3,7 @@ import { COMPLETE_FEEDBACK_MS } from "../domain/complete";
 import { noteSummary } from "../domain/notes";
 import { resolveEditCommit } from "../domain/tasks";
 import type { Note, TodoItem } from "../types/models";
+import { ContextMenu } from "./ContextMenu";
 
 interface TaskListProps {
   listId: string;
@@ -372,9 +373,21 @@ export function TaskList({
       ) : null}
 
       {menu ? (
-        <div className="task-menu" role="menu" style={{ top: menu.y, left: menu.x }} onClick={(event) => event.stopPropagation()}>
-          <button type="button" role="menuitem" className="task-menu__item" onClick={() => requestDelete(menu.itemId)}>Delete</button>
-        </div>
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          label="Task actions"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="task-menu__item"
+            onClick={() => requestDelete(menu.itemId)}
+          >
+            Delete
+          </button>
+        </ContextMenu>
       ) : null}
 
       {sortedNotes.length > 0 ? (
