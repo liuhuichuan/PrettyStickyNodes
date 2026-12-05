@@ -184,8 +184,9 @@ export function useEdgeDock(
     restoredRef.current = true;
 
     void (async () => {
-      if (!isWindowDocked(state.window)) return;
-      const side = state.window.dockSide;
+      const win = state.window;
+      if (!isWindowDocked(win)) return;
+      const side: DockSide = win.dockSide;
       try {
         await withProgrammaticMove(async () => {
           await applyDockStrip(side, stripHeightForState(state));
@@ -199,12 +200,17 @@ export function useEdgeDock(
   const expandFromDock = useCallback(
     async (listId: string) => {
       const current = stateRef.current;
-      if (!current || !isWindowDocked(current.window)) {
-        console.warn("expandFromDock skipped", current?.window);
+      if (!current) {
+        console.warn("expandFromDock skipped", current);
+        return;
+      }
+      const win = current.window;
+      if (!isWindowDocked(win)) {
+        console.warn("expandFromDock skipped", win);
         return;
       }
 
-      const side = current.window.dockSide;
+      const side: DockSide = win.dockSide;
       const freeWidth = Math.max(
         current.window.width || DEFAULT_WINDOW_WIDTH,
         DEFAULT_WINDOW_WIDTH,
