@@ -17,11 +17,16 @@ export interface Note {
   updatedAt: string;
 }
 
+export type DockSide = "left" | "right";
+
 export interface WindowState {
   x?: number;
   y?: number;
   width: number;
   height: number;
+  /** Collapsed edge strip showing list tabs. */
+  docked?: boolean;
+  dockSide?: DockSide | null;
 }
 
 export interface TodoList {

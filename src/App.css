@@ -6,6 +6,128 @@
   padding: 12px 8px 16px 12px;
 }
 
+.dock-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px 12px;
+  box-sizing: border-box;
+  cursor: grab;
+  user-select: none;
+  /* Fully opaque — translucent pixels drop clicks on transparent Win windows. */
+  background: #1b4b9a;
+  pointer-events: auto;
+}
+
+.dock-strip:active {
+  cursor: grabbing;
+}
+
+.dock-strip--left {
+  border-radius: 0 16px 16px 0;
+  box-shadow: 6px 8px 18px rgba(18, 50, 95, 0.22);
+}
+
+.dock-strip--right {
+  border-radius: 16px 0 0 16px;
+  box-shadow: -6px 8px 18px rgba(18, 50, 95, 0.22);
+}
+
+.dock-strip__handle {
+  flex: 0 0 auto;
+  height: 10px;
+  margin: 2px 8px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.dock-strip__tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dock-strip__tab {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 6px;
+  color: #dceaff;
+  background: #163f86;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.dock-strip__tab span {
+  display: block;
+  max-height: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  margin: 0 auto;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.dock-strip__tab.is-active {
+  color: var(--psn-sapphire-deep);
+  background: #eef5ff;
+}
+
+/* Solid shell while the OS window resizes from strip → full note. */
+.dock-morph {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--psn-radius);
+  background: linear-gradient(180deg, var(--psn-panel-top), var(--psn-panel-bottom));
+  box-shadow: var(--psn-shadow);
+  pointer-events: none;
+}
+
+.dock-morph__bar {
+  flex: 0 0 54px;
+  background: linear-gradient(
+    180deg,
+    var(--psn-sapphire-top),
+    var(--psn-sapphire-mid) 55%,
+    var(--psn-sapphire-deep)
+  );
+}
+
+.dock-morph__body {
+  flex: 1;
+  min-height: 0;
+}
+
+.sticky-shell--reveal {
+  animation: psn-shell-reveal 180ms ease-out;
+}
+
+@keyframes psn-shell-reveal {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .sticky-panel {
   position: relative;
   z-index: 1;
@@ -29,8 +151,6 @@
   color: #fff;
   cursor: grab;
   user-select: none;
-  app-region: drag;
-  -webkit-app-region: drag;
   background: linear-gradient(
     180deg,
     var(--psn-sapphire-top),

@@ -5,6 +5,8 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { activeLists } from "../domain/lists";
+import { isWindowDocked } from "../domain/dock";
 import type { AppState, Note, TodoList } from "../types/models";
 import {
   NOTE_DRAFT_IDLE_MS,
@@ -18,6 +20,7 @@ import {
 } from "../domain/notes";
 import { AddEntry } from "./AddEntry";
 import { ArchivedListsPanel } from "./ArchivedListsPanel";
+import { DockStrip } from "./DockStrip";
 import { ListNameForm } from "./ListNameForm";
 import { NoteMarkdown } from "./NoteMarkdown";
 import { SideTabs } from "./SideTabs";
@@ -33,6 +36,9 @@ interface StickyWindowProps {
   renamingListId: string | null;
   restoringListId: string | null;
   showArchived: boolean;
+  /** True while the OS window is resizing between strip and full note. */
+  morphing?: boolean;
+  onExpandFromDock?: (listId: string) => void;
   onSelectList: (listId: string) => void;
   onStartCreate: () => void;
   onCancelMode: () => void;
@@ -87,6 +93,8 @@ export function StickyWindow({
   renamingListId,
   restoringListId,
   showArchived,
+  morphing = false,
+  onExpandFromDock,
   onSelectList,
   onStartCreate,
   onCancelMode,
@@ -348,8 +356,34 @@ export function StickyWindow({
     }
   };
 
+  if (morphing) {
+    return (
+      <div className="dock-morph" aria-busy="true" aria-label="Resizing note">
+        <div className="dock-morph__bar" />
+        <div className="dock-morph__body" />
+      </div>
+    );
+  }
+
+  if (isWindowDocked(state.window)) {
+    return (
+      <DockStrip
+        side={state.window.dockSide}
+        lists={activeLists(state.lists)}
+        activeListId={state.activeListId}
+        onSelect={(listId) => {
+          if (onExpandFromDock) {
+            onExpandFromDock(listId);
+            return;
+          }
+          onSelectList(listId);
+        }}
+      />
+    );
+  }
+
   return (
-    <div className="sticky-shell">
+    <div className="sticky-shell sticky-shell--reveal">
       <div className="sticky-panel">
         <TitleBar title={title} />
         <div className="sticky-body">

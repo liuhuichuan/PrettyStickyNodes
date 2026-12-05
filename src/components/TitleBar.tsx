@@ -1,6 +1,7 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { hideToTray } from "../lib/api";
+import { beginUserWindowDrag } from "../lib/windowDragSession";
+import { startWindowDrag } from "../lib/windowGeometry";
 
 interface TitleBarProps {
   title: string;
@@ -11,8 +12,12 @@ export function TitleBar({ title }: TitleBarProps) {
     if (event.button !== 0) {
       return;
     }
-    // Always-on-top + transparent Windows webviews can ignore data-tauri-drag-region.
-    void getCurrentWindow().startDragging();
+    // Pure JS drag — CSS app-region:drag fights startDragging on transparent windows
+    // and also skips our dock settle hook.
+    beginUserWindowDrag();
+    void startWindowDrag().catch((err: unknown) => {
+      console.error("window drag failed", err);
+    });
   };
 
   return (

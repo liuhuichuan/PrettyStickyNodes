@@ -1,9 +1,12 @@
 mod commands;
+mod dock;
+mod dock_watch;
 mod models;
 mod persistence;
 mod window_pin;
 
 use commands::{hide_to_tray, load_state, save_state, show_main_window, AppStore};
+use dock_watch::{on_window_moved, set_dock_move_ignore, DockMoveGate};
 use persistence::{load_or_default, save_atomic, state_path};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
@@ -37,6 +40,7 @@ pub fn run() {
         ))
         .setup(|app| {
             app.manage(AllowExit(AtomicBool::new(false)));
+            app.manage(DockMoveGate::default());
 
             let data_dir = app
                 .path()
@@ -67,6 +71,9 @@ pub fn run() {
 
             if let Some(window) = app.get_webview_window("main") {
                 let _ = commands::ensure_always_on_top(&window);
+                // Ensure window is visible on startup (recover from prior hide-to-tray).
+                let _ = window.show();
+                let _ = window.set_focus();
             }
 
             let launch_item = launch_i.clone();
@@ -123,16 +130,26 @@ pub fn run() {
             if window.label() != "main" {
                 return;
             }
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+                WindowEvent::Moved(_) => {
+                    on_window_moved(window.app_handle());
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
             load_state,
             save_state,
             hide_to_tray,
-            show_main_window
+            show_main_window,
+            dock::evaluate_dock_edge,
+            dock::apply_dock_strip,
+            dock::apply_undock_near_side,
+            set_dock_move_ignore
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

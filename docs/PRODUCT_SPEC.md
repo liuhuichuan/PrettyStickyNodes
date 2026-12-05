@@ -61,7 +61,11 @@ TodoItem {
 
 AppState {
   schemaVersion: 3
-  window: { x?: integer, y?: integer, width: integer, height: integer }
+  window: {
+    x?: integer, y?: integer, width: integer, height: integer,
+    docked?: boolean,           // 贴边收起为清单标签条
+    dockSide?: "left" | "right" // 贴边侧；未贴边时可缺省
+  }
   firstRunSortHintDismissed: boolean
   launchAtLogin: boolean
   activeListId: string
@@ -104,6 +108,7 @@ TodoList {
 5. `Exit` 才真正结束进程；下次启动仍从最后一次保存状态恢复。
 6. 托盘图标、菜单和关闭行为必须符合 Windows 10/11 习惯；关闭后应用仍可被快捷方式或托盘重新显示。
 7. **窗口置顶（便签属性）**：主窗口在可见期间始终保持最前（always-on-top）。用户点击其他应用或桌面后，便签仍保持可见，不被普通窗口遮挡。隐藏到托盘后不再占置顶位；从托盘/快捷方式重新显示时继续置顶。本阶段不提供关闭置顶的开关（后续若加托盘开关，默认仍为开启）。
+8. **左右贴边清单条**：用户将窗口拖到屏幕**左缘或右缘**并松手后，进入贴边模式——主窗口收起，在该侧屏幕边缘显示**全部**未归档清单的竖直标签条（含 Daily，不限 3 个；不含已归档；条高度按标签数适配，超出屏高时可滚动）。点击某一标签：切换到该清单，并在贴边侧附近展开主窗口（仍置顶），同时退出贴边收起态。展开后为普通自由窗口；再次拖到左/右缘松手可重新贴边；拖离边缘松手保持自由位置。仅左/右缘触发，上/下缘不贴边。`window.docked` / `window.dockSide` 与活动清单一并持久化；托盘隐藏不清除贴边记忆，再次显示时若仍为贴边则继续显示标签条。本阶段不做上/下贴边、不做自动悬停展开。
 
 ### 5.2 多清单与项目标签
 

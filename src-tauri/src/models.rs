@@ -21,6 +21,13 @@ pub struct Note {
     pub updated_at: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum DockSide {
+    Left,
+    Right,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowState {
@@ -30,6 +37,10 @@ pub struct WindowState {
     pub y: Option<i32>,
     pub width: u32,
     pub height: u32,
+    #[serde(default)]
+    pub docked: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dock_side: Option<DockSide>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -77,6 +88,8 @@ impl AppState {
                 y: None,
                 width: 520,
                 height: 420,
+                docked: false,
+                dock_side: None,
             },
             first_run_sort_hint_dismissed: false,
             launch_at_login: true,

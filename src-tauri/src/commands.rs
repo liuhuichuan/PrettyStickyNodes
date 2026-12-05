@@ -1,8 +1,8 @@
 use crate::models::AppState;
 use crate::persistence::{self, PersistenceError};
 use serde::Serialize;
-use tauri::{AppHandle, Manager, State};
 use std::sync::Mutex;
+use tauri::{AppHandle, Manager, State};
 
 pub struct AppStore(pub Mutex<AppState>);
 

@@ -31,12 +31,14 @@ import { dismissSortHint, reorderActiveListItems } from "./domain/reorder";
 import { updateListScrollOffset } from "./domain/scroll";
 import { appendTaskToActiveList, updateTaskTextInActiveList } from "./domain/tasks";
 import { useAppState } from "./hooks/useAppState";
+import { useEdgeDock } from "./hooks/useEdgeDock";
 import "./App.css";
 
 const draftStore = createLocalStorageDraftStore();
 
 function App() {
   const { state, activeList, loading, error, persist } = useAppState();
+  const { expandFromDock, morphing } = useEdgeDock(state, persist);
   const [undoByList, setUndoByList] = useState<Record<string, UndoEntry | undefined>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [creating, setCreating] = useState(false);
@@ -80,6 +82,10 @@ function App() {
   }, [activeUndo]);
 
   useEffect(() => {
+    // Skip in plain browser (Cursor Simple Browser / vite preview).
+    if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) {
+      return;
+    }
     let cancelled = false;
     let unlisten: (() => void) | undefined;
     void listen("open-archived-lists", () => {
@@ -298,6 +304,12 @@ function App() {
       renamingListId={renamingListId}
       restoringListId={restoringListId}
       showArchived={showArchived}
+      morphing={morphing}
+      onExpandFromDock={(listId) => {
+        clearModes();
+        void expandFromDock(listId);
+        setNowMs(Date.now());
+      }}
       onSelectList={onSelectList}
       onStartCreate={onStartCreate}
       onCancelMode={clearModes}
