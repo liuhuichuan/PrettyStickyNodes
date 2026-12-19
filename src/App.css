@@ -494,6 +494,8 @@
   color: var(--psn-ink);
   font-size: 18px;
   line-height: 1.3;
+  cursor: text;
+  user-select: text;
 }
 
 .note-reader__body,
@@ -507,6 +509,12 @@
   color: var(--psn-ink);
   font-size: 14px;
   line-height: 1.45;
+}
+
+.note-reader__body,
+.note-editor__preview {
+  cursor: text;
+  user-select: text;
 }
 
 .note-editor__title {

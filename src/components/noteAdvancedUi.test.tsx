@@ -126,6 +126,9 @@ describe("NOTE-07 preview does not save", () => {
 
     expect(onSaveNote).not.toHaveBeenCalled();
     expect(screen.getByText(/draft body/i)).toBeInTheDocument();
+    expect(getComputedStyle(document.querySelector(".note-editor__preview") as Element).userSelect).toBe(
+      "text",
+    );
 
     await user.click(screen.getByRole("button", { name: /back to edit/i }));
     expect(screen.getByRole("textbox", { name: /note body/i })).toHaveValue("Draft body");

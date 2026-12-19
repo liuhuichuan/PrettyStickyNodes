@@ -113,6 +113,9 @@ describe("NOTE-19 layout chrome stays outside body scroll", () => {
     const bodyStyle = getComputedStyle(readerBody as Element);
     expect(actionsStyle.flexShrink).toBe("0");
     expect(bodyStyle.minHeight).toBe("0px");
+    expect(bodyStyle.userSelect).toBe("text");
+    const title = document.querySelector(".note-reader h2");
+    expect(getComputedStyle(title as Element).userSelect).toBe("text");
 
     await user.click(screen.getByRole("button", { name: /^edit$/i }));
     const editorActions = document.querySelector(".note-editor__actions");
